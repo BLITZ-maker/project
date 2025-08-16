@@ -1,0 +1,169 @@
+```plantuml
+@startuml ERP System Relationships
+
+' Skin parameters for better visuals
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+skinparam padding 2
+skinparam nodesep 50
+skinparam ranksep 50
+
+' === Sales Module ===
+class Customer {
+  +id: Integer
+  +name: String
+  +email: String
+}
+
+class SalesOrder {
+  +id: Integer
+  +customer_id: Integer
+  +order_date: DateTime
+  +total_amount: Decimal
+}
+
+class OrderItem {
+  +id: Integer
+  +order_id: Integer
+  +product_id: Integer
+  +quantity: Integer
+}
+
+class Product {
+  +id: Integer
+  +name: String
+  +stock_quantity: Integer
+}
+
+class Quote {
+  +id: Integer
+  +customer_id: Integer
+  +total_amount: Decimal
+}
+
+' === Finance Module ===
+class Invoice {
+  +id: Integer
+  +customer_id: Integer
+  +order_id: Integer
+  +amount: Decimal
+}
+
+class LedgerEntry {
+  +id: Integer
+  +account_id: Integer
+  +amount: Decimal
+}
+
+class Account {
+  +id: Integer
+  +name: String
+  +balance: Decimal
+}
+
+class Payroll {
+  +id: Integer
+  +employee_id: Integer
+  +amount: Decimal
+}
+
+' === Logistics Module ===
+class Shipment {
+  +id: Integer
+  +order_id: Integer
+  +status: String
+}
+
+class Inventory {
+  +id: Integer
+  +product_id: Integer
+  +warehouse_id: Integer
+  +quantity: Integer
+}
+
+class Warehouse {
+  +id: Integer
+  +name: String
+}
+
+' === Construction & Installation Module ===
+class Project {
+  +id: Integer
+  +name: String
+  +budget: Decimal
+}
+
+class Document {
+  +id: Integer
+  +project_id: Integer
+  +title: String
+}
+
+class Procurement {
+  +id: Integer
+  +project_id: Integer
+  +material_id: Integer
+}
+
+class Material {
+  +id: Integer
+  +project_id: Integer
+  +name: String
+}
+
+class Labor {
+  +id: Integer
+  +project_id: Integer
+  +employee_id: Integer
+}
+
+' === Shared Entities ===
+class Employee {
+  +id: Integer
+  +name: String
+}
+
+' === Relationships ===
+Customer ||--o{ SalesOrder
+Customer ||--o{ Quote
+SalesOrder ||--o{ OrderItem
+OrderItem }o--|| Product
+SalesOrder ||--o{ Invoice
+Invoice }o--|| Customer
+LedgerEntry }o--|| Account
+Payroll ||--o{ Employee
+
+Shipment }o--|| SalesOrder
+Inventory }o--|| Product
+Inventory }o--|| Warehouse
+
+Project ||--o{ Document
+Project ||--o{ Procurement
+Project ||--o{ Material
+Project ||--o{ Labor
+Labor ||--o{ Employee
+Procurement }o--|| Material
+
+' === Notes for Clarity ===
+note right of Product
+  Shared across Sales and Logistics
+end note
+
+note right of Employee
+  Shared across Finance and Construction
+end note
+
+' Layout hints for better organization
+Customer -[hidden]down- SalesOrder
+SalesOrder -[hidden]down- OrderItem
+OrderItem -[hidden]right- Product
+Quote -[hidden]left- Customer
+Invoice -[hidden]right- SalesOrder
+Shipment -[hidden]right- SalesOrder
+Project -[hidden]down- Document
+Project -[hidden]down- Procurement
+Project -[hidden]down- Material
+Project -[hidden]down- Labor
+
+@enduml
+```
